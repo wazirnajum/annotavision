@@ -1,0 +1,6 @@
+---
+import ServicePage from '../../components/ServicePage.astro'; import { services, type Service } from '../../data/services';
+export const getStaticPaths = () => services.filter(s=>s.group!=='robotics').map(s=>({params:{slug:s.slug},props:{s}}));
+interface Props { s: Service }
+---
+<ServicePage s={Astro.props.s}/>

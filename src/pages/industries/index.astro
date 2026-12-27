@@ -1,0 +1,4 @@
+---
+import Base from '../../layouts/Base.astro'; import Crumbs from '../../components/Crumbs.astro'; import Cta from '../../components/Cta.astro'; import { industries } from '../../data/industries';
+---
+<Base title="Industries We Serve With AI Training Data" description="Annotyra prepares training data for robotics, autonomous vehicles, agriculture, medical imaging, retail and security. Find your industry."><section class="hero"><div class="wrap"><Crumbs trail={[['Industries','/industries/']]}/><h1>Industries we serve</h1><p class="lede">The labels change with the industry. Each page shows what we label in that field and which services teams use most.</p></div></section><section class="band wash"><div class="wrap"><dl class="defs">{industries.map(i=><div><dt><a href={`/industries/${i.slug}/`}>{i.name}</a></dt><dd>{i.short}</dd></div>)}</dl></div></section><Cta/></Base>

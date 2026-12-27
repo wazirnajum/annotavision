@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro'; import Crumbs from '../components/Crumbs.astro'; import Faqs from '../components/Faqs.astro'; import Cta from '../components/Cta.astro';
+import { METHODS, REVIEW } from '../data/pricing'; import { estimate } from '../lib/estimate';
+const first = estimate({ method: 'box', qty: 5000, review: 'second' });
+const faqs=[{q:'Why do you not list fixed prices?',a:'Two datasets with the same image count can take very different time, depending on how many objects each image holds and how strict the rules are. A free sample lets us price your data, not an average.'},{q:'Can we talk before we send data?',a:'Yes. Book a free consultation call. We help you scope the work and you get a quote afterwards, with no obligation.'},{q:'How is model training and MLOps priced?',a:'Per project, based on the model, the data size and where it has to run. Book a free consultation and we send a fixed quote.'},{q:'Is there a minimum order?',a:'No fixed minimum. Small pilots are welcome.'},{q:'How do you invoice?',a:'Per batch delivered, or through the freelance platform you hire us on. Payment terms go in the project agreement.'},{q:'Are corrections included?',a:'Yes. Labels that break the agreed guideline are corrected at no charge. Changes to the guideline itself after work has started are priced with you first.'}];
+---
+<Base title="Data Annotation Pricing and Cost Estimate" description="How Annotyra prices annotation and robotics data: per label, per hour or per project. Estimate your project and get an exact quote within 24 hours.">
+<section class="hero"><div class="wrap"><Crumbs trail={[['Pricing','/pricing/']]}/><h1>Pricing</h1><p class="lede">You pay for the work your data needs, not a package. Choose the model that suits you, and test us on a free sample before you commit.</p></div></section>
+<section class="band wash"><div class="wrap"><dl class="defs four"><div><dt>Per label</dt><dd>Best when objects per image are predictable. You pay for what is delivered.</dd></div><div><dt>Per hour</dt><dd>Best for changing rules, research work or mixed tasks.</dd></div><div><dt>Per project</dt><dd>A fixed price for a fixed scope and deadline.</dd></div><div><dt>Robotics data</dt><dd>Priced per hour of footage or per clip, set during the pilot.</dd></div></dl></div></section>
+<section class="band"><div class="wrap split aside"><div><h2>Estimate your project</h2><p>Describe the job and send it to us. We reply with an exact price within 24 hours.</p><p><a href="/guides/data-annotation-cost/">Read what drives annotation cost</a></p></div>
+<div class="est" id="est"><label>What do you need labeled?<select name="method">{METHODS.map(m=><option value={m.id}>{m.label}</option>)}</select></label><label><span>How many? <span id="unit">({first.method.unit}s)</span></span><input name="qty" type="number" min="1" max="10000000" step="1" value="5000" inputmode="numeric"></label>
+<fieldset><legend>Quality checks</legend>{REVIEW.map(r=><label><input type="radio" name="review" value={r.id} checked={r.id==='second'}>{r.label}</label>)}</fieldset>
+<output aria-live="polite"><span class="big" id="total">Quote within 24 hours</span><span id="sum">{first.summary}</span></output><div><a class="btn" id="go" href={first.contactUrl}>Request this quote</a></div></div></div></section>
+<section class="band wash"><div class="wrap split aside"><h2>Pricing questions</h2><Faqs items={faqs}/></div></section><Cta/></Base>
+<script>
+import { estimate, formatUSD } from '../lib/estimate'; import type { MethodId, ReviewId } from '../data/pricing';
+const f=document.querySelector<HTMLElement>('#est')!, $=(s:string)=>document.querySelector<HTMLElement>(s)!;
+const val=(s:string)=>f.querySelector<HTMLInputElement>(s)!.value;
+const run=()=>{const e=estimate({method:val('[name=method]') as MethodId,qty:Number(val('[name=qty]')),review:val('[name=review]:checked') as ReviewId});
+$('#unit').textContent=`(${e.method.unit}s)`;$('#total').textContent=e.total!=null?`About ${formatUSD(e.total)}`:'Quote within 24 hours';$('#sum').textContent=e.summary;($('#go') as HTMLAnchorElement).href=e.contactUrl;};
+f.addEventListener('input',run);f.addEventListener('change',run);run();
+</script>

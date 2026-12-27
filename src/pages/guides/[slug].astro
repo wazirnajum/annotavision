@@ -1,0 +1,7 @@
+---
+import Base from '../../layouts/Base.astro'; import Crumbs from '../../components/Crumbs.astro'; import Cta from '../../components/Cta.astro'; import { getCollection, render, type CollectionEntry } from 'astro:content'; import { site } from '../../data/site';
+export async function getStaticPaths(){return (await getCollection('guides')).map(g=>({params:{slug:g.id},props:{g}}))}
+interface Props { g: CollectionEntry<'guides'> } const { g } = Astro.props; const { Content } = await render(g); const u=`/guides/${g.id}/`;
+const schema={'@context':'https://schema.org','@type':'Article',headline:g.data.title,description:g.data.description,datePublished:g.data.date.toISOString(),image:site.url+'/og-cover.png',author:{'@id':site.url+'/#org'},publisher:{'@id':site.url+'/#org'},mainEntityOfPage:site.url+u};
+---
+<Base title={g.data.title} description={g.data.description} schema={schema} type="article"><article class="hero"><div class="wrap"><Crumbs trail={[['Guides','/guides/'],[g.data.title,u]]}/><h1 class="narrow wide">{g.data.title}</h1><p>Annotyra, <time datetime={g.data.date.toISOString()}>{g.data.date.toLocaleDateString('en-US',{dateStyle:'long',timeZone:'UTC'})}</time></p><div class="prose"><Content/><p><strong>Related service:</strong> <a href={g.data.service}>{g.data.serviceLabel}</a></p></div></div></article><Cta/></Base>

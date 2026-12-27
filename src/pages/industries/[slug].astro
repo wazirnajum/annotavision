@@ -1,0 +1,13 @@
+---
+import Base from '../../layouts/Base.astro'; import Crumbs from '../../components/Crumbs.astro'; import Cta from '../../components/Cta.astro'; import Faqs from '../../components/Faqs.astro'; import Player from '../../components/Player.astro';
+import { industries, type Industry } from '../../data/industries'; import { services, pathOf } from '../../data/services'; import { site } from '../../data/site';
+export const getStaticPaths = () => industries.map(i=>({params:{slug:i.slug},props:{i}}));
+interface Props { i: Industry } const { i } = Astro.props; const u=`/industries/${i.slug}/`;
+const used = i.services.map(s=>services.find(x=>x.slug===s)!);
+const schema={'@context':'https://schema.org','@type':'Service',name:i.h1,description:i.description,url:site.url+u,provider:{'@id':site.url+'/#org'},areaServed:'Worldwide',audience:{'@type':'BusinessAudience',name:i.name}};
+---
+<Base title={i.title} description={i.description} schema={schema}>
+<section class="hero"><div class="wrap"><Crumbs trail={[['Industries','/industries/'],[i.name,u]]}/><div class={i.scene?'split':''}><div><h1 class="narrow">{i.h1}</h1><p class="lede">{i.intro}</p><a class="btn" href={`/contact/?service=${i.services[0]}`}>Get a free sample</a></div>{i.scene && <Player scene={i.scene}/>}</div></div></section>
+<section class="band wash"><div class="wrap split aside"><h2>What we label</h2><dl class="defs">{i.uses.map(([a,b])=><div><dt>{a}</dt><dd>{b}</dd></div>)}</dl></div></section>
+<section class="band"><div class="wrap split aside"><h2>Services teams use</h2><dl class="defs">{used.map(s=><div><dt><a href={pathOf(s)}>{s.name}</a></dt><dd>{s.short}</dd></div>)}</dl></div></section>
+<section class="band wash"><div class="wrap split aside"><h2>Questions</h2><Faqs items={i.faqs}/></div></section><Cta/></Base>

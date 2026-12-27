@@ -1,0 +1,7 @@
+---
+interface Props { trail: [string,string][] }
+const all: [string,string][] = [['Home','/'],...Astro.props.trail];
+const ld={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:all.map(([n,h],i)=>({'@type':'ListItem',position:i+1,name:n,item:new URL(h,Astro.site).href}))};
+---
+<nav class="crumb" aria-label="Breadcrumb"><ol>{all.map(([n,h],i)=><li>{i===all.length-1?<span aria-current="page">{n}</span>:<a href={h}>{n}</a>}</li>)}</ol></nav>
+<script is:inline type="application/ld+json" set:html={JSON.stringify(ld)} />

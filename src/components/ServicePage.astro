@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro'; import Faqs from './Faqs.astro'; import Crumbs from './Crumbs.astro'; import Cta from './Cta.astro'; import Player from './Player.astro';
+const sceneOf: Record<string,'robot'|'traffic'|'pipeline'> = {'model-training-mlops':'pipeline','video-annotation':'traffic','egocentric-video':'robot','episode-annotation':'robot'};
+import { services, pathOf, type Service } from '../data/services'; import { site } from '../data/site';
+interface Props { s: Service } const { s } = Astro.props;
+const parent: [string,string] = s.group==='robotics'?['Robotics data collection','/robotics-data-collection/']:[s.group==='ml'?'Annotation and MLOps':'Annotation services','/services/'];
+const schema={'@context':'https://schema.org','@type':'Service',name:s.name,serviceType:s.name,description:s.description,url:site.url+pathOf(s),provider:{'@id':site.url+'/#org'},areaServed:'Worldwide'};
+const scene=sceneOf[s.slug];
+const rel=s.related.map(r=>services.find(x=>x.slug===r)!);
+---
+<Base title={s.title} description={s.description} schema={schema}>
+<section class="hero"><div class="wrap"><Crumbs trail={[parent,[s.name,pathOf(s)]]}/><div class={scene?"split":""}><div><h1 class="narrow">{s.h1}</h1><p class="lede">{s.intro}</p><a class="btn" href={`/contact/?service=${s.slug}`}>Get a free sample</a></div>{scene && <Player scene={scene}/>}</div></div></section>
+<section class="band wash"><div class="wrap split aside"><h2>What is included</h2><dl class="defs">{s.items.map(([a,b])=><div><dt>{a}</dt><dd>{b}</dd></div>)}</dl></div></section>
+<section class="band"><div class="wrap split"><div><h2>You send</h2><p>{s.send}</p></div><div><h2>You get back</h2><p>{s.get}</p></div></div></section>
+{s.cycle && <section class="band night"><div class="wrap"><h2>How the loop works</h2><ol class="steps five">{s.cycle.map(([a,b])=><li><h3>{a}</h3><p>{b}</p></li>)}</ol><p class="lede after">Then the loop starts again, with the frames your model found hardest.</p></div></section>}
+<section class={`band ${s.cycle?"wash":"night"}`}><div class="wrap split aside"><h2>How we check it</h2><p class="lede">{s.quality}</p></div></section>
+<section class="band"><div class="wrap split aside"><h2>Questions about this service</h2><Faqs items={s.faqs}/></div></section>
+<section class="band wash"><div class="wrap split aside"><h2>Often ordered together</h2><dl class="defs">{rel.map(x=><div><dt><a href={pathOf(x)}>{x.name}</a></dt><dd>{x.short}</dd></div>)}</dl></div></section>
+<Cta/></Base>

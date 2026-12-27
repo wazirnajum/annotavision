@@ -1,0 +1,35 @@
+---
+import '@fontsource-variable/instrument-sans/wght.css';
+import '@fontsource-variable/bricolage-grotesque/wght.css';
+import '../styles/global.css';
+import body from '@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2?url';
+import disp from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
+import Nav from '../components/Nav.astro'; import Logo from '../components/Logo.astro';
+import { site } from '../data/site'; import { services, pathOf } from '../data/services'; import { industries } from '../data/industries';
+interface Props { title: string; description: string; schema?: object; type?: string; noindex?: boolean }
+const { title, description, schema, type='website', noindex=false } = Astro.props;
+const full = title.includes('Annotyra') ? title : `${title} | Annotyra`;
+const url = new URL(Astro.url.pathname, Astro.site).href;
+const og = new URL('/og-cover.png', Astro.site).href;
+const gsc = import.meta.env.PUBLIC_GOOGLE_VERIFICATION;
+const org = {'@context':'https://schema.org','@graph':[{'@type':'Organization','@id':site.url+'/#org',name:site.name,url:site.url+'/',logo:site.url+'/icon-512.png',email:site.email,telephone:site.phone,description:'Robotics data collection and data annotation services for AI teams.',areaServed:'Worldwide',founder:{'@type':'Person',name:'Wazir Ali Haideri',jobTitle:'CEO'},...(site.profiles.length?{sameAs:site.profiles.map(p=>p.url)}:{})},{'@type':'WebSite','@id':site.url+'/#site',url:site.url+'/',name:site.name,publisher:{'@id':site.url+'/#org'}}]};
+const list=(g:string)=>services.filter(s=>s.group===g);
+---
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{full}</title><meta name="description" content={description}>
+{noindex?<meta name="robots" content="noindex">:<link rel="canonical" href={url}>}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-512.png"><link rel="sitemap" href="/sitemap-index.xml">
+<link rel="preload" href={body} as="font" type="font/woff2" crossorigin><link rel="preload" href={disp} as="font" type="font/woff2" crossorigin>
+<meta property="og:title" content={full}><meta property="og:description" content={description}><meta property="og:type" content={type}><meta property="og:url" content={url}><meta property="og:site_name" content="Annotyra"><meta property="og:image" content={og}><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Annotyra: robotics data collection and data annotation"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#ffffff">
+{gsc && <meta name="google-site-verification" content={gsc}>}
+<script is:inline type="application/ld+json" set:html={JSON.stringify(org)} />
+{schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />}
+</head><body><a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="wrap"><Logo/><Nav label="Main"/><details class="menu"><summary>Menu</summary><Nav label="Main menu"/></details></div></header>
+<main id="main"><slot/></main>
+<footer class="band night foot"><div class="wrap cols"><div><Logo dark/><p class="tagline">Robotics data collection and data annotation for AI teams worldwide.</p><p><a href={`mailto:${site.email}`}>{site.email}</a><br><a href={site.whatsapp}>WhatsApp {site.phone}</a></p></div>
+<div><h2>Robotics data</h2><ul><li><a href="/robotics-data-collection/">Overview</a></li>{list('robotics').map(s=><li><a href={pathOf(s)}>{s.name}</a></li>)}</ul></div>
+<div><h2>Annotation and ML</h2><ul>{[...list('annotation'),...list('ml')].map(s=><li><a href={pathOf(s)}>{s.name}</a></li>)}</ul></div>
+<div><h2>Industries</h2><ul>{industries.map(i=><li><a href={`/industries/${i.slug}/`}>{i.name}</a></li>)}</ul></div>
+<div><h2>Company</h2><ul><li><a href="/about/">About</a></li><li><a href="/pricing/">Pricing</a></li><li><a href="/portfolio/">Work</a></li><li><a href="/guides/">Guides</a></li><li><a href="/faq/">FAQ</a></li><li><a href="/contact/">Contact</a></li><li><a href="/privacy-policy/">Privacy policy</a></li><li><a href="/terms/">Terms of service</a></li>{site.profiles.map(p=><li><a href={p.url} rel="noopener">{p.label}</a></li>)}</ul></div></div></footer>
+</body></html>

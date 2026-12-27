@@ -1,0 +1,88 @@
+---
+import Base from '../../layouts/Base.astro'; import Crumbs from '../../components/Crumbs.astro'; import { services } from '../../data/services'; import { site } from '../../data/site'; import { LIMITS } from '../../lib/contact-schema';
+const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY || '';
+const field = (name: string) => ({ name, id: `f-${name}`, 'aria-describedby': `e-${name}` });
+---
+<Base title="Free Sample or Free Consultation" description="Ask Annotyra for a free sample on your own data, or book a free consultation call about your training data. We reply within 24 hours."><section class="hero"><div class="wrap"><Crumbs trail={[['Contact','/contact/']]}/><div class="split aside start"><div><h1>Free sample or free consultation</h1><p class="lede">Test our work on your own data, or talk your project through with us first. Both are free, and we reply within 24 hours.</p><p><a href={`mailto:${site.email}`}>{site.email}</a><br><a href={site.whatsapp}>WhatsApp {site.phone}</a></p><p>{site.hours}</p><h2 class="side">Prefer Upwork?</h2><p>Book your free consultation or project through our Upwork agency, with Upwork handling contracts and payments.</p><p><a class="btn alt" href={site.upworkAgency} rel="noopener">Book on Upwork</a></p></div>
+<div>
+<form id="f" method="post" action={`mailto:${site.email}`} enctype="text/plain" novalidate data-email={site.email}>
+<fieldset class="kind"><legend>What would you like?</legend><label><input type="radio" name="kind" value="sample" checked> A free sample on my data</label><label><input type="radio" name="kind" value="consultation"> A free consultation call</label></fieldset>
+<label>Name<input type="text" {...field('name')} autocomplete="name" required maxlength={LIMITS.name}></label><span class="err" id="e-name"></span>
+<label>Work email<input type="email" {...field('email')} autocomplete="email" required maxlength={LIMITS.email}></label><span class="err" id="e-email"></span>
+<label>Company (optional)<input type="text" {...field('company')} autocomplete="organization" maxlength={LIMITS.company}></label><span class="err" id="e-company"></span>
+<label>Service<select {...field('service')}>{services.map(s=><option value={s.slug}>{s.name}</option>)}</select></label><span class="err" id="e-service"></span>
+<label>What do you need?<textarea {...field('message')} rows="5" required maxlength={LIMITS.message} placeholder="Data type, rough volume, deadline, and a link to example files if you have one"></textarea></label><span class="err" id="e-message"></span>
+<label class="call">Best time for a call (optional)<input type="text" {...field('callTime')} maxlength={LIMITS.callTime} placeholder="For example: weekdays after 3 PM London time"></label><span class="err" id="e-callTime"></span>
+<label class="hp" aria-hidden="true">Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+{turnstileKey && <div class="cf-turnstile" data-sitekey={turnstileKey} data-response-field-name="turnstileToken"></div>}
+<div><button type="submit" class="btn">Request my free sample</button></div>
+<p id="st" role="status" aria-live="polite"></p>
+</form>
+<div id="done" class="done" hidden tabindex="-1"><h2>Request sent</h2><p id="done-text"></p><p>Your reference: <strong id="ref"></strong></p></div>
+</div></div></div></section></Base>
+{turnstileKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+<script>
+import { contactSchema, fieldErrors } from '../../lib/contact-schema';
+import { mailtoHref, prefill } from '../../lib/contact';
+const f = document.querySelector<HTMLFormElement>('#f')!, st = document.querySelector<HTMLElement>('#st')!, done = document.querySelector<HTMLElement>('#done')!;
+const el = <T extends Element>(name: string) => f.elements.namedItem(name) as unknown as T;
+const sel = el<HTMLSelectElement>('service'), btn = f.querySelector<HTMLButtonElement>('button[type=submit]')!, call = f.querySelector<HTMLElement>('.call')!;
+const kind = () => (f.querySelector('input[name=kind]:checked') as HTMLInputElement).value as 'sample' | 'consultation';
+const started = performance.now();
+
+const pre = prefill(location.search, [...sel.options].map(o => o.value));
+if (pre.service) sel.value = pre.service;
+if (pre.message) el<HTMLTextAreaElement>('message').value = pre.message;
+if (pre.kind) (f.querySelector(`input[name=kind][value=${pre.kind}]`) as HTMLInputElement).checked = true;
+const sync = () => { const k = kind(); btn.textContent = k === 'consultation' ? 'Book my free consultation' : 'Request my free sample'; call.hidden = k !== 'consultation'; };
+f.addEventListener('change', sync); sync();
+
+const FIELDS = ['name', 'email', 'company', 'service', 'message', 'callTime'] as const;
+function showErrors(errors: Record<string, string>) {
+  let first: HTMLElement | undefined;
+  for (const k of FIELDS) {
+    const input = el<HTMLInputElement>(k), msg = errors[k] ?? '';
+    document.querySelector(`#e-${k}`)!.textContent = msg;
+    if (msg) { input.setAttribute('aria-invalid', 'true'); first ??= input; } else input.removeAttribute('aria-invalid');
+  }
+  first?.focus();
+  return !first;
+}
+function values() {
+  const v = (k: string) => el<HTMLInputElement>(k).value;
+  return { kind: kind(), name: v('name'), email: v('email'), company: v('company'), service: sel.value, message: v('message'), callTime: kind() === 'consultation' ? v('callTime') : '' };
+}
+function fallback(message: string) {
+  const d = values();
+  const a = document.createElement('a'); a.className = 'btn alt'; a.textContent = 'Send by email instead';
+  a.href = mailtoHref(f.dataset.email!, { ...d, serviceLabel: sel.selectedOptions[0].text });
+  const p = document.createElement('p'); p.className = 'fallback'; p.textContent = `${message} `;
+  st.replaceChildren(p, a);
+}
+
+f.addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const data = values();
+  const check = contactSchema.safeParse(data);
+  if (!showErrors(check.success ? {} : fieldErrors(check.error))) { st.textContent = 'Please fix the highlighted fields.'; return; }
+  const token = (f.elements.namedItem('turnstileToken') as HTMLInputElement | null)?.value;
+  btn.disabled = true; st.textContent = 'Sending…';
+  try {
+    const r = await fetch('/api/contact', {
+      method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({ ...data, website: el<HTMLInputElement>('website').value, elapsedMs: Math.round(performance.now() - started), turnstileToken: token }),
+    });
+    const res = (await r.json().catch(() => ({}))) as { ok?: boolean; reference?: string; fieldErrors?: Record<string, string>; message?: string };
+    if (r.ok && res.ok) {
+      f.hidden = true; done.hidden = false;
+      document.querySelector('#done-text')!.textContent = data.kind === 'consultation' ? 'Thank you. We will email you within 24 hours to arrange your free consultation call.' : 'Thank you. We will email you within 24 hours about your free sample.';
+      document.querySelector('#ref')!.textContent = res.reference ?? '';
+      done.focus(); return;
+    }
+    if (r.status === 422 && res.fieldErrors) { showErrors(res.fieldErrors); st.textContent = 'Please fix the highlighted fields.'; }
+    else if (r.status === 429 || r.status === 400) st.textContent = res.message ?? 'Please try again in a few minutes.';
+    else fallback(res.message ?? `Your request could not be sent.`);
+  } catch { fallback('Your request could not be sent. Check your connection, or send it by email.'); }
+  finally { btn.disabled = false; (window as unknown as { turnstile?: { reset(): void } }).turnstile?.reset(); }
+});
+</script>
