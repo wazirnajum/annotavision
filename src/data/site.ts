@@ -7,6 +7,9 @@ export const site = {
   whatsapp: 'https://wa.me/923498893303',
   hours: 'Monday to Saturday, 9 AM to 6 PM (UTC+5)',
   // Add company profile links (LinkedIn page, Upwork agency). They appear in the footer and in Google's data.
+  // Form delivery. The old site's FormSubmit address, already activated for annotyra.com.
+  // Set to '' to send through this site's own /api/contact with your GoDaddy mailbox instead (see README).
+  formEndpoint: 'https://formsubmit.co/ajax/wazir@annotyra.com',
   upworkAgency: 'https://www.upwork.com/agencies/2083887998875625150/',
   profiles: [{ label: 'Upwork agency', url: 'https://www.upwork.com/agencies/2083887998875625150/' }] as { label: string; url: string }[],
 };
