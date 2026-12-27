@@ -1,0 +1,4 @@
+---
+import Base from '../layouts/Base.astro'; import Crumbs from '../components/Crumbs.astro'; import Faqs from '../components/Faqs.astro'; import Cta from '../components/Cta.astro'; import { generalFaqs } from '../data/site';
+---
+<Base title="Frequently Asked Questions" description="Answers about Annotyra's free samples, quotes, annotation tools, delivery formats, confidentiality and working hours."><section class="hero"><div class="wrap"><Crumbs trail={[['FAQ','/faq/']]}/><h1>Frequently asked questions</h1><Faqs items={generalFaqs}/></div></section><Cta/></Base>

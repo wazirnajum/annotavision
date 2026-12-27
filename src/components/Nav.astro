@@ -1,0 +1,6 @@
+---
+interface Props { label: string }
+const p = Astro.url.pathname;
+const links = [['/robotics-data-collection/','Robotics data'],['/services/','Annotation'],['/industries/','Industries'],['/pricing/','Pricing'],['/portfolio/','Work'],['/about/','About']];
+---
+<nav class="nav" aria-label={Astro.props.label}>{links.map(([h,l])=><a href={h} aria-current={p.startsWith(h)?'page':undefined}>{l}</a>)}<a class="btn" href="/contact/">Get a free sample</a></nav>

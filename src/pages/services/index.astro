@@ -1,0 +1,7 @@
+---
+import Base from '../../layouts/Base.astro'; import Crumbs from '../../components/Crumbs.astro'; import Cta from '../../components/Cta.astro'; import { services, pathOf } from '../../data/services';
+---
+<Base title="Data Annotation and MLOps Services" description="Image, video, LiDAR, text, audio and custom annotation, plus model training and MLOps. Every label reviewed by a second person.">
+<section class="hero"><div class="wrap"><Crumbs trail={[['Annotation services','/services/']]}/><h1 class="narrow">Data annotation and MLOps services</h1><p class="lede">Pick the data type you have. Each page explains what we label, what we need from you and what you get back.</p></div></section>
+<section class="band wash"><div class="wrap"><dl class="defs">{services.filter(s=>s.group!=='robotics').map(s=><div><dt><a href={pathOf(s)}>{s.name}</a></dt><dd>{s.short}</dd></div>)}</dl></div></section>
+<section class="band"><div class="wrap split aside"><h2>Need the data as well as the labels?</h2><div><p class="lede">We also film new footage for robot learning: first-person tasks and repeated demonstrations.</p><a class="btn" href="/robotics-data-collection/">See robotics data</a></div></div></section><Cta/></Base>

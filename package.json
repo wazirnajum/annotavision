@@ -1,0 +1,50 @@
+{
+  "name": "annotyra",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:html": "html-validate \"dist/**/*.html\"",
+    "test:e2e": "playwright test",
+    "test:lighthouse": "node scripts/lighthouse.mjs",
+    "test:all": "npm test && npm run build && npm run test:html && npm run test:e2e && npm run test:lighthouse && npm run test:audit",
+    "start": "tsx scripts/serve.ts",
+    "test:audit": "npm audit --omit=dev --audit-level=moderate"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/sitemap": "^3.7.7",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "astro": "^7.4.14",
+    "nodemailer": "^11.1.0",
+    "typescript": "^6.0.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "@types/mailparser": "^3.9.0",
+    "@types/nodemailer": "^8.0.2",
+    "@types/smtp-server": "^3.5.13",
+    "chrome-launcher": "^1.2.3",
+    "html-validate": "^11.28.0",
+    "lighthouse": "^13.8.0",
+    "mailparser": "^3.15.11",
+    "smtp-server": "^3.23.1",
+    "tsx": "^4.23.16",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2"
+  }
+}

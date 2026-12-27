@@ -1,0 +1,5 @@
+---
+import Base from '../../layouts/Base.astro'; import Crumbs from '../../components/Crumbs.astro'; import { getCollection } from 'astro:content';
+const g=await getCollection('guides');
+---
+<Base title="Guides to AI Training Data" description="Practical guides to robotics data collection, annotation cost and dataset formats, written by the Annotyra data team."><section class="hero"><div class="wrap"><Crumbs trail={[['Guides','/guides/']]}/><h1>Guides to training data</h1><dl class="defs">{g.map(x=><div><dt><a href={`/guides/${x.id}/`}>{x.data.title}</a></dt><dd>{x.data.description}</dd></div>)}</dl></div></section></Base>
