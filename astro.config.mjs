@@ -10,7 +10,7 @@ export default defineConfig({
     csp: {
       algorithm: 'SHA-256',
       directives: [
-        "default-src 'self'", "img-src 'self' data:", "font-src 'self' data:", "connect-src 'self'",
+        "default-src 'self'", "img-src 'self' data:", "font-src 'self' data:", "connect-src 'self' https://formsubmit.co",
         "frame-src https://challenges.cloudflare.com", "base-uri 'self'", "form-action 'self' mailto:", "object-src 'none'",
       ],
       scriptDirective: { resources: ["'self'", 'https://challenges.cloudflare.com'] },

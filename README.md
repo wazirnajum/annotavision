@@ -5,7 +5,8 @@ Marketing website for Annotyra (robotics data collection, data annotation and ML
 | Part | Technology |
 | --- | --- |
 | Frontend | Astro 7 + TypeScript, static pages, no framework runtime |
-| Backend | TypeScript Vercel Function (`api/contact.ts`), Zod validation shared with the browser, Nodemailer over TLS |
+| Form delivery | FormSubmit.co (`site.formEndpoint` in `src/data/site.ts`, the address the old site used); browser-side validation, honeypot and minimum fill time |
+| Backend (optional) | TypeScript Vercel Function (`api/contact.ts`) for sending through your own GoDaddy mailbox: set `formEndpoint` to `''` and add the SMTP variables below |
 | Hosting | Vercel (pages on the CDN, API as a serverless function) |
 | Email | Your GoDaddy mailbox over SMTP |
 | Tests | Vitest (unit and SMTP integration), Playwright (browser, accessibility, security, 18 screen sizes), html-validate, Lighthouse, npm audit |
@@ -45,7 +46,7 @@ GitHub runs all of them on every push (`.github/workflows/ci.yml`).
 
 1. **Put the code on GitHub.** Create a private repository and push this folder to it.
 2. **Import it in Vercel.** At vercel.com choose *Add New → Project*, pick the repository. Vercel detects Astro; keep the defaults.
-3. **Add environment variables** in *Project → Settings → Environment Variables* (Production and Preview):
+3. **Optional: send through your own mailbox instead of FormSubmit.** Set `formEndpoint: ''` in `src/data/site.ts`, then add environment variables in *Project → Settings → Environment Variables* (Production and Preview):
 
    | Name | Value |
    | --- | --- |

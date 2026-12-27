@@ -9,7 +9,7 @@ test('every page has a strict Content Security Policy and breaks none of it', as
   for (const p of pages) {
     await page.goto(p);
     const csp = await page.locator('meta[http-equiv="content-security-policy"]').getAttribute('content');
-    expect(csp, p).toContain("default-src 'self'"); expect(csp, p).toMatch(/script-src 'self' [^;]*'sha256-/); expect(csp, p).not.toContain('unsafe-inline'); expect(csp, p).not.toContain('unsafe-eval');
+    expect(csp, p).toContain("default-src 'self'"); expect(csp, p).toContain("connect-src 'self' https://formsubmit.co"); expect(csp, p).toMatch(/script-src 'self' [^;]*'sha256-/); expect(csp, p).not.toContain('unsafe-inline'); expect(csp, p).not.toContain('unsafe-eval');
     await page.waitForTimeout(50);
     expect(await page.evaluate(() => (window as unknown as { v: string[] }).v), p).toEqual([]);
   }
@@ -48,12 +48,6 @@ test('one visitor is limited to 5 requests, other visitors are not affected', as
   for (let i = 0; i < 6; i++) statuses.push((await request.post('/api/contact', { headers: H('10.9.9.9'), data: good })).status());
   expect(statuses).toEqual([200, 200, 200, 200, 200, 429]);
   expect((await request.post('/api/contact', { headers: H('10.9.9.10'), data: good })).status()).toBe(200);
-});
-test('the rate-limit message reaches the visitor', async ({ page }) => {
-  await page.setExtraHTTPHeaders({ 'x-test-ip': '10.7.7.7' });
-  for (let i = 0; i < 5; i++) await page.request.post('/api/contact', { headers: H('10.7.7.7'), data: good });
-  await page.goto('/contact/'); await page.fill('input[name=name]', 'Ana'); await page.fill('input[name=email]', 'ana@example.com'); await page.fill('textarea[name=message]', 'A long enough message.');
-  await page.getByRole('button', { name: 'Request my free sample' }).click(); await expect(page.locator('#st')).toContainText('Too many requests');
 });
 test('the honeypot field is hidden from people and screen readers', async ({ page }) => {
   await page.goto('/contact/'); const hp = page.locator('input[name=website]');

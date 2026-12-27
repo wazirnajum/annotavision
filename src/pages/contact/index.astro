@@ -5,7 +5,7 @@ const field = (name: string) => ({ name, id: `f-${name}`, 'aria-describedby': `e
 ---
 <Base title="Free Sample or Free Consultation" description="Ask Annotyra for a free sample on your own data, or book a free consultation call about your training data. We reply within 24 hours."><section class="hero"><div class="wrap"><Crumbs trail={[['Contact','/contact/']]}/><div class="split aside start"><div><h1>Free sample or free consultation</h1><p class="lede">Test our work on your own data, or talk your project through with us first. Both are free, and we reply within 24 hours.</p><p><a href={`mailto:${site.email}`}>{site.email}</a><br><a href={site.whatsapp}>WhatsApp {site.phone}</a></p><p>{site.hours}</p><h2 class="side">Prefer Upwork?</h2><p>Book your free consultation or project through our Upwork agency, with Upwork handling contracts and payments.</p><p><a class="btn alt" href={site.upworkAgency} rel="noopener">Book on Upwork</a></p></div>
 <div>
-<form id="f" method="post" action={`mailto:${site.email}`} enctype="text/plain" novalidate data-email={site.email}>
+<form id="f" method="post" action={`mailto:${site.email}`} enctype="text/plain" novalidate data-email={site.email} data-endpoint={site.formEndpoint}>
 <fieldset class="kind"><legend>What would you like?</legend><label><input type="radio" name="kind" value="sample" checked> A free sample on my data</label><label><input type="radio" name="kind" value="consultation"> A free consultation call</label></fieldset>
 <label>Name<input type="text" {...field('name')} autocomplete="name" required maxlength={LIMITS.name}></label><span class="err" id="e-name"></span>
 <label>Work email<input type="email" {...field('email')} autocomplete="email" required maxlength={LIMITS.email}></label><span class="err" id="e-email"></span>
@@ -23,7 +23,7 @@ const field = (name: string) => ({ name, id: `f-${name}`, 'aria-describedby': `e
 {turnstileKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
 <script>
 import { contactSchema, fieldErrors } from '../../lib/contact-schema';
-import { mailtoHref, prefill } from '../../lib/contact';
+import { mailtoHref, prefill, MIN_FILL_MS, newReference, formSubmitPayload, formSubmitOk } from '../../lib/contact';
 const f = document.querySelector<HTMLFormElement>('#f')!, st = document.querySelector<HTMLElement>('#st')!, done = document.querySelector<HTMLElement>('#done')!;
 const el = <T extends Element>(name: string) => f.elements.namedItem(name) as unknown as T;
 const sel = el<HTMLSelectElement>('service'), btn = f.querySelector<HTMLButtonElement>('button[type=submit]')!, call = f.querySelector<HTMLElement>('.call')!;
@@ -66,7 +66,25 @@ f.addEventListener('submit', async ev => {
   const check = contactSchema.safeParse(data);
   if (!showErrors(check.success ? {} : fieldErrors(check.error))) { st.textContent = 'Please fix the highlighted fields.'; return; }
   const token = (f.elements.namedItem('turnstileToken') as HTMLInputElement | null)?.value;
+  const honey = el<HTMLInputElement>('website').value, elapsedMs = Math.round(performance.now() - started);
+  const showDone = (reference: string) => {
+    f.hidden = true; done.hidden = false;
+    document.querySelector('#done-text')!.textContent = data.kind === 'consultation' ? 'Thank you. We will email you within 24 hours to arrange your free consultation call.' : 'Thank you. We will email you within 24 hours about your free sample.';
+    document.querySelector('#ref')!.textContent = reference; done.focus();
+  };
   btn.disabled = true; st.textContent = 'Sending…';
+  if (f.dataset.endpoint) {
+    // Delivery through FormSubmit. Bots (hidden field filled, or a form filled in under 3 seconds) see success but nothing is sent.
+    if (honey || elapsedMs < MIN_FILL_MS) { showDone(newReference()); btn.disabled = false; return; }
+    const reference = newReference();
+    try {
+      const r = await fetch(f.dataset.endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(formSubmitPayload({ ...data, serviceLabel: sel.selectedOptions[0].text }, reference, honey)) });
+      if (formSubmitOk(r.status, await r.json().catch(() => null))) showDone(reference);
+      else fallback('Your request could not be sent.');
+    } catch { fallback('Your request could not be sent. Check your connection, or send it by email.'); }
+    finally { btn.disabled = false; }
+    return;
+  }
   try {
     const r = await fetch('/api/contact', {
       method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },

@@ -8,7 +8,8 @@
 | HTML in a message reaching your inbox | Every value the visitor types is escaped in the HTML email | `src/server/email.ts` |
 | Email header injection | One-line fields lose line breaks and control characters; the visitor's address is only ever `Reply-To`, never `From` | `src/lib/contact-schema.ts`, `src/server/email.ts` |
 | Other sites posting the form (CSRF) | `Origin` must match your domain, `Sec-Fetch-Site` must be same-origin, body must be JSON | `src/server/contact.ts` |
-| Spam bots | Hidden honeypot field, minimum time to fill the form, optional Cloudflare Turnstile | `src/server/contact.ts` |
+| Spam bots | Hidden honeypot field (also sent to FormSubmit as `_honey`), minimum time to fill the form, optional Cloudflare Turnstile with the own-mailbox backend | `src/pages/contact/index.astro`, `src/server/contact.ts` |
+| Where form data goes | FormSubmit.co over HTTPS, the only outside address the page may contact (`connect-src`); disclosed in the privacy policy | `astro.config.mjs` |
 | Flooding | 5 requests per visitor per 10 minutes (memory, or Upstash Redis across servers); IPs are hashed | `src/server/rate-limit.ts` |
 | Oversized requests | 16 KB body limit, field length limits | `src/server/contact.ts` |
 | Attachments or file reads through the mailer | `disableFileAccess` and `disableUrlAccess`; nodemailer 11 | `src/server/mailer.ts` |
