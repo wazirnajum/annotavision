@@ -62,7 +62,7 @@ h1,h2,h3,dt,dd,p,a{overflow-wrap:break-word}
 @media print{header.top,.viewer,footer{display:none}.night{background:none;color:#000}.night p{color:#000}}
 .logo svg{width:1.9rem;height:1.9rem}
 /* video player */
-.viewer .bar svg{background:none;width:20px}.viewer text:not([font-size]){font-size:16px}
+.viewer .bar svg{background:none;width:20px}.viewer text:not([font-size]){font-size:var(--fs,16px)}.viewer text.small{font-size:calc(var(--fs,16px) * .9)}
 .bar{display:flex;align-items:center;gap:.7rem;background:var(--ink);color:#fff;padding:.3rem .5rem;margin-top:3px}.bar button{border:0;background:none;color:#fff;min-width:44px;min-height:44px;display:grid;place-items:center;cursor:pointer;font:600 .92rem 'Instrument Sans Variable',sans-serif;border-radius:4px;padding:0 .6rem}.bar button:hover{background:#2b3a60}.bar .lb[aria-pressed=true]{background:var(--orange);color:var(--ink)}.bar :focus-visible{outline-color:var(--orange)}.viewer .bar input{flex:1;min-width:0;width:0;accent-color:var(--orange);background:none}.bar .tm{font-size:.9rem;font-variant-numeric:tabular-nums;white-space:nowrap}.viewer figcaption{margin-top:.6rem}.viewer .ct{color:var(--ink);font-variant-numeric:tabular-nums}
 @media(max-width:360px){.bar .tm{display:none}}
 .defs.four{display:grid;grid-template-columns:repeat(4,1fr);gap:0 2rem}.defs.four>div{grid-template-columns:1fr;align-content:start}
@@ -87,3 +87,27 @@ h1,h2,h3,dt,dd,p,a{overflow-wrap:break-word}
 .err{margin-top:-.75rem}
 .team p{margin:0;color:var(--soft)}.team .ph{max-width:220px}h2.side{font-size:1.25rem;margin-top:2rem}
 .logo svg{height:2.7rem;width:auto;display:block}footer .logo svg{height:2.1rem}@media(max-width:400px){.logo svg{height:1.9rem}}
+
+/* ===== responsive refinements: phone, tablet, laptop ===== */
+/* menu button with an icon; says Close while open */
+.menu summary{gap:.55rem}.burger{width:22px;height:14px;position:relative;border-top:2.5px solid currentColor;border-bottom:2.5px solid currentColor}.burger:before{content:"";position:absolute;left:0;right:0;top:3.25px;border-top:2.5px solid currentColor}
+.menu .m-close,.menu[open] .m-open{display:none}.menu[open] .m-close{display:inline}.menu[open] .burger{border-color:transparent}.menu[open] .burger:before{top:3.25px;transform:rotate(45deg)}.menu[open] .burger:after{content:"";position:absolute;left:0;right:0;top:3.25px;border-top:2.5px solid currentColor;transform:rotate(-45deg)}
+.menu[open] summary{text-decoration:none}
+@media(max-width:900px){.menu .nav a:not(.btn){font-size:1.15rem;width:100%;border-bottom:1px solid var(--line)}.menu .nav .btn{width:100%;text-align:center}}
+/* footer: brand on its own row, links in columns */
+@media(min-width:561px) and (max-width:900px){footer .cols{grid-template-columns:repeat(4,1fr);gap:1.5rem 1.2rem}footer .cols>div:first-child{grid-column:1/-1}}
+@media(max-width:560px){footer .cols{grid-template-columns:1fr 1fr;gap:1.6rem 1rem}footer .cols>div:first-child{grid-column:1/-1}footer li a{font-size:.95rem}}
+/* robotics service boxes: three across once they fit, one per row below */
+@media(min-width:700px) and (max-width:900px){.boxes{grid-template-columns:repeat(3,1fr);gap:2.6rem 1rem}.box{padding-inline:1rem}.box b{font-size:.9rem}}
+@media(max-width:699px){.boxes{grid-template-columns:1fr}}
+/* breadcrumbs: on phones the current page is already the heading below */
+@media(max-width:560px){.crumb li:last-child:nth-child(n+3){display:none}.crumb li:nth-last-child(2):nth-child(n+2):after{content:""}}
+/* tables in guides stay readable on phones */
+@media(max-width:560px){.prose table{font-size:.9rem}.prose td,.prose th{padding-right:.5rem}.prose code{font-size:.85em}}
+/* hover colours only for mouse users, so tapped items do not stay highlighted */
+@media(hover:none){.box:hover{background:#fff}.btn:hover{background:var(--blue);border-color:var(--blue)}.btn.alt:hover{background:none}.night .btn:hover{background:var(--orange);border-color:var(--orange)}.night .btn.alt:hover{background:none}}
+/* tablets: two-column steps and spacing that is not too airy */
+@media(min-width:561px) and (max-width:900px){.band{padding-block:clamp(2.8rem,6vw,4rem)}.hero .lede{max-width:60ch}}
+/* phones: tighter vertical rhythm so long pages scroll less */
+@media(max-width:560px){.band{padding-block:2.6rem}.hero{padding-block:1.8rem 2.2rem}.steps{gap:1.2rem}.steps li:before{font-size:2rem;margin-bottom:.3rem}.defs>div{padding-block:.8rem}h2{margin-bottom:.8rem}}
+.menu .nav{box-shadow:0 18px 30px rgba(4,35,70,.18)}

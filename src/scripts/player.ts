@@ -19,15 +19,17 @@ class Tag {
   constructor(layer: Element, key: string, name: string, public color: string, private H: number, private below = false, dash = '', private W = 640) {
     this.g = el('g', {}, layer); this.g.dataset.box = key;
     this.r = el('rect', { fill: 'none', stroke: color, 'stroke-width': 3, ...(dash ? { 'stroke-dasharray': dash } : {}) }, this.g);
-    this.bg = el('rect', { fill: color, height: 25 }, this.g);
+    this.bg = el('rect', { fill: color }, this.g);
     this.t = el('text', {}, this.g); this.t.textContent = name;
   }
   look(name: string, color: string) { if (this.t.textContent !== name) this.t.textContent = name; if (color !== this.color) { this.color = color; this.r.setAttribute('stroke', color); this.bg.setAttribute('fill', color); } }
   hide() { this.g.style.display = 'none'; }
   put(b: Box) {
-    const w = (this.t as SVGTextElement).getComputedTextLength() + 16, p = placeTag(b, { w: this.W, h: this.H }, w, this.below);
+    // The label grows with the text size, which grows on small screens (see fitText).
+    const fs = parseFloat(getComputedStyle(this.t).fontSize) || 16, lh = Math.round(fs * 1.55), pad = fs / 2;
+    const w = (this.t as SVGTextElement).getComputedTextLength() + pad * 2, p = placeTag(b, { w: this.W, h: this.H }, w, this.below, lh);
     this.g.style.display = p ? '' : 'none'; if (!p) return;
-    set(this.r, { x: p.box.x, y: p.box.y, width: p.box.w, height: p.box.h }); set(this.bg, { x: p.label.x, y: p.label.y, width: w }); set(this.t, { x: p.label.x + 8, y: p.label.y + 18 });
+    set(this.r, { x: p.box.x, y: p.box.y, width: p.box.w, height: p.box.h }); set(this.bg, { x: p.label.x, y: p.label.y, width: w, height: lh }); set(this.t, { x: p.label.x + pad, y: p.label.y + fs * 1.12 });
   }
 }
 
@@ -83,9 +85,13 @@ function pipeline(root: HTMLElement) {
     });
     cursor.style.display = cur ? '' : 'none'; if (cur) cursor.setAttribute('transform', `translate(${(cur as {x:number}).x} ${(cur as {y:number}).y})`);
     const ep = epochAt(t);
-    k('prog').setAttribute('width', (100 * ep / EPOCHS).toFixed(1));
     txt('status1', `Labeled ${labeledAt(t)} of 3, checked ${rev} of 3`);
     txt('status2', step === 0 ? 'Labeling the frame' : step === 1 ? 'Second person checking labels' : step === 2 ? `Training: epoch ${ep} of ${EPOCHS}` : 'Model ready: finding objects');
+    // Status panel sized to its text, so it stays readable when the text is enlarged on phones.
+    const s1 = k('status1') as SVGTextElement, s2 = k('status2') as SVGTextElement, fs = parseFloat(getComputedStyle(s2).fontSize) || 16;
+    const y2 = 14 + fs * 1.45, y1 = y2 + fs * 1.25, barY = y1 + fs * 0.55, inner = Math.max(s2.getComputedTextLength(), s1.getComputedTextLength(), 180);
+    s2.setAttribute('y', y2.toFixed(1)); s1.setAttribute('y', y1.toFixed(1));
+    set(k('panel'), { width: inner + 28, height: barY + 6 + fs * 0.6 - 14 }); set(k('track'), { y: barY, width: inner }); set(k('prog'), { y: barY, width: inner * ep / EPOCHS });
     steps.forEach((x, n) => x.setAttribute('aria-pressed', String(n === step)));
   };
 }
@@ -103,5 +109,9 @@ document.querySelectorAll<HTMLElement>('.viewer').forEach(root => {
   root.querySelectorAll<HTMLButtonElement>('.track button').forEach(b => b.onclick = () => seek(+b.dataset.t!));
   lb.onclick = () => { const on = lb.getAttribute('aria-pressed') !== 'true'; lb.setAttribute('aria-pressed', String(on)); labels.style.visibility = on ? '' : 'hidden'; };
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; sync(); }, { threshold: .2 }).observe(root);
+  // Keep demo text at least about 12px on screen: the drawing shrinks with the screen, so its text size grows to match.
+  const svg = root.querySelector<SVGSVGElement>('svg[role=img]')!;
+  const fitText = () => { const w = svg.clientWidth || 640; const fs = Math.min(30, Math.max(16, 12.5 * 640 / w)); svg.style.setProperty('--fs', `${fs.toFixed(1)}px`); draw(); };
+  new ResizeObserver(fitText).observe(svg);
   draw(); document.fonts?.ready.then(draw);
 });

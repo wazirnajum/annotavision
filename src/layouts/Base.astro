@@ -25,7 +25,7 @@ const list=(g:string)=>services.filter(s=>s.group===g);
 <script is:inline type="application/ld+json" set:html={JSON.stringify(org)} />
 {schema && <script is:inline type="application/ld+json" set:html={JSON.stringify(schema)} />}
 </head><body><a class="skip" href="#main">Skip to content</a>
-<header class="top"><div class="wrap"><Logo/><Nav label="Main"/><details class="menu"><summary>Menu</summary><Nav label="Main menu"/></details></div></header>
+<header class="top"><div class="wrap"><Logo/><Nav label="Main"/><details class="menu"><summary><span class="burger" aria-hidden="true"></span><span class="m-open">Menu</span><span class="m-close">Close</span></summary><Nav label="Main menu"/></details></div></header>
 <main id="main"><slot/></main>
 <footer class="band night foot"><div class="wrap cols"><div><Logo dark/><p class="tagline">Robotics data collection and data annotation for AI teams worldwide.</p><p><a href={`mailto:${site.email}`}>{site.email}</a><br><a href={site.whatsapp}>WhatsApp {site.phone}</a></p></div>
 <div><h2>Robotics data</h2><ul><li><a href="/robotics-data-collection/">Overview</a></li>{list('robotics').map(s=><li><a href={pathOf(s)}>{s.name}</a></li>)}</ul></div>
