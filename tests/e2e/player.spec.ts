@@ -60,7 +60,7 @@ test('annotate-to-model clip shows each step', async ({ page }) => {
   await v.getByRole('button', { name: 'Annotate' }).click(); await expect(v.locator('[data-k=status2]')).toHaveText('Labeling the frame');
   await v.getByRole('button', { name: 'Review' }).click(); await expect(v.locator('[data-box=car] text')).toHaveText('car ✓');
   await v.getByRole('button', { name: 'Train' }).click(); await expect(v.locator('[data-k=status2]')).toHaveText(/^Training: epoch \d+ of 50$/); expect(Number(await v.locator('[data-k=prog]').getAttribute('width'))).toBeGreaterThan(0);
-  await v.getByRole('button', { name: 'Predict' }).click(); await expect(v.locator('[data-box=pcar] text')).toHaveText('car 0.97'); await expect(v.locator('[data-box=car]')).toBeHidden(); await expect(v.locator('[data-k=status2]')).toHaveText('Model ready: finding objects'); await expect(v.locator('[data-k=prog]')).toHaveAttribute('width', '100.0');
+  await v.getByRole('button', { name: 'Predict' }).click(); await expect(v.locator('[data-box=pcar] text')).toHaveText('car 0.97'); await expect(v.locator('[data-box=car]')).toBeHidden(); await expect(v.locator('[data-k=status2]')).toHaveText('Model ready: finding objects'); expect(await v.locator('[data-k=prog]').getAttribute('width')).toBe(await v.locator('[data-k=track]').getAttribute('width'));
   await expect(v.locator('[data-k=status1]')).toHaveText('Labeled 3 of 3, checked 3 of 3');
 });
 test('MLOps page shows the loop and the training demo', async ({ page }) => {
